@@ -1,0 +1,8 @@
+{
+  "_comment": "MOCK ONLY. Fake test accounts, not real credentials. Never put real logins/passwords/tokens here.",
+  "users": [
+    { "username": "test_user",    "mockPassword": "test-only-123", "wallet": 0,  "inventory": ["mock-0001", "mock-0002", "mock-0003", "mock-0005", "mock-0006"] },
+    { "username": "test_partner", "mockPassword": "test-only-456", "wallet": 0,  "inventory": ["mock-0004"] },
+    { "username": "test_empty",   "mockPassword": "test-only-789", "wallet": 0,  "inventory": [] }
+  ]
+}

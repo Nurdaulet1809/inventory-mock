@@ -1,0 +1,19 @@
+{
+  "name": "Клиентские методы: GetItemsByID и TransferItemQuantity",
+  "description": "Локальная семантика двух методов ISteamInventory: выборка по id, перенос/разделение/объединение стопок одного itemdef",
+  "seed": 42,
+  "clock": "2026-11-18T12:00:00Z",
+  "steps": [
+    { "id": "by_id_subset", "call": { "method": "GetItemsByID", "token": "sim-player1-token", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemid": ["7000000001", "7000000004", "7000000008", "7999999999"] } }, "expect": { "http": 200, "success": true, "items": { "count": 2, "some": [{ "itemid": "7000000001" }, { "itemid": "7000000004", "quantity": 5 }] } } },
+    { "id": "by_id_foreign_forbidden", "call": { "method": "GetItemsByID", "token": "sim-player1-token", "params": { "appid": 9990001, "steamid": "90000000000000002", "itemid": ["7000000008"] } }, "expect": { "http": 403, "code": "FORBIDDEN" } },
+    { "id": "by_id_missing_param", "call": { "method": "GetItemsByID", "params": { "appid": 9990001, "steamid": "90000000000000001" } }, "expect": { "http": 400, "code": "INVALID_PARAM" } },
+    { "id": "split_potions", "call": { "method": "TransferItemQuantity", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemidsource": "7000000004", "quantity": 2 } }, "expect": { "success": true, "items": { "count": 2, "some": [{ "itemid": "7000000004", "quantity": 3 }, { "itemdefid": 102, "quantity": 2 }] }, "inventory": { "steamid": "90000000000000001", "count": 8, "quantityOf": { "102": 5 } } } },
+    { "id": "merge_back", "call": { "method": "TransferItemQuantity", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemidsource": "7100000001", "quantity": 2, "itemiddest": "7000000004" } }, "expect": { "success": true, "items": { "some": [{ "itemid": "7100000001", "quantity": 0, "state": "removed" }, { "itemid": "7000000004", "quantity": 5 }] }, "inventory": { "steamid": "90000000000000001", "count": 7 } } },
+    { "id": "different_itemdef", "call": { "method": "TransferItemQuantity", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemidsource": "7000000001", "quantity": 1, "itemiddest": "7000000003" } }, "expect": { "success": false, "code": "INVALID_OPERATION", "errorIncludes": "same itemdef" } },
+    { "id": "same_source_and_dest", "call": { "method": "TransferItemQuantity", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemidsource": "7000000004", "quantity": 9, "itemiddest": "7000000004" } }, "expect": { "http": 400, "code": "INVALID_PARAM" } },
+    { "id": "insufficient", "call": { "method": "TransferItemQuantity", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemidsource": "7000000004", "quantity": 9 } }, "expect": { "success": false, "code": "INSUFFICIENT_ITEMS" } },
+    { "id": "whole_stack_split_refused", "call": { "method": "TransferItemQuantity", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemidsource": "7000000001", "quantity": 1 } }, "expect": { "success": false, "code": "INVALID_OPERATION" } },
+    { "id": "restriction_moves_with_metal", "call": { "method": "TransferItemQuantity", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemidsource": "7000000005", "quantity": 1, "itemiddest": "7000000006" } }, "expect": { "success": true, "items": { "some": [{ "itemid": "7000000006", "quantity": 2, "trade_restricted_until": "20261125T000000Z" }] } } },
+    { "id": "readonly_cannot_transfer", "call": { "method": "TransferItemQuantity", "token": "sim-readonly-token", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemidsource": "7000000004", "quantity": 1 } }, "expect": { "http": 403, "code": "FORBIDDEN" } }
+  ]
+}

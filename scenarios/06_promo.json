@@ -1,0 +1,156 @@
+{
+  "name": "Промо: AddPromoItem",
+  "description": "manual / owns / played, однократность, granted_manually",
+  "seed": 42,
+  "clock": "2026-11-18T12:00:00Z",
+  "steps": [
+    {
+      "id": "auto_promos_p1",
+      "call": {
+        "method": "AddPromoItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "count": 2,
+          "some": [
+            {
+              "itemdefid": 401,
+              "origin": "promo"
+            },
+            {
+              "itemdefid": 402
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "auto_promos_again_empty",
+      "call": {
+        "method": "AddPromoItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "count": 0
+        }
+      }
+    },
+    {
+      "id": "manual_explicit",
+      "call": {
+        "method": "AddPromoItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": 400
+        }
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "count": 1,
+          "some": [
+            {
+              "itemdefid": 400
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "manual_again",
+      "call": {
+        "method": "AddPromoItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": 400
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "INVALID_OPERATION",
+        "errorIncludes": "already granted"
+      }
+    },
+    {
+      "id": "p2_not_eligible_played",
+      "call": {
+        "method": "AddPromoItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": 402
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "INVALID_OPERATION",
+        "errorIncludes": "not eligible"
+      }
+    },
+    {
+      "id": "p2_auto_none",
+      "call": {
+        "method": "AddPromoItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002"
+        }
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "count": 0
+        }
+      }
+    },
+    {
+      "id": "not_promo_item",
+      "call": {
+        "method": "AddPromoItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": 100
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "INVALID_OPERATION"
+      }
+    },
+    {
+      "id": "no_license",
+      "call": {
+        "method": "AddPromoItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000003"
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "NO_APP_LICENSE"
+      }
+    }
+  ]
+}

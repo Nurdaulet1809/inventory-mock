@@ -1,0 +1,596 @@
+{
+  "_comment": "MOCK ONLY. Local test fixture. Fake profiles, fake asset/class ids, fake item names and prices. Not connected to Steam or any game service.",
+  "appid": 730,
+  "contextid": "2",
+  "currency": "KZT-mock (в тиынах, 1 ₸ = 100)",
+  "inventoryLimit": 1000,
+  "users": [
+    {
+      "username": "test_user",
+      "mockPassword": "test-only-123",
+      "displayName": "Тестовый игрок",
+      "wallet": 0,
+      "inventoryPrivate": false,
+      "level": 12,
+      "memberSince": "2020-03-14",
+      "country": "Тестовая страна",
+      "status": "online",
+      "summary": "Тестовый профиль для локального стенда. Не реальный аккаунт.",
+      "avatarColor": "3d6c94"
+    },
+    {
+      "username": "test_partner",
+      "mockPassword": "test-only-456",
+      "displayName": "Тестовый партнёр",
+      "wallet": 0,
+      "inventoryPrivate": false,
+      "level": 5,
+      "memberSince": "2022-07-01",
+      "country": "Тестовая страна",
+      "status": "in-game",
+      "summary": "Вторая сторона для симуляции обменов.",
+      "avatarColor": "6b4f8a"
+    },
+    {
+      "username": "test_empty",
+      "mockPassword": "test-only-789",
+      "displayName": "Пустой инвентарь",
+      "wallet": 0,
+      "inventoryPrivate": false,
+      "level": 1,
+      "memberSince": "2026-01-01",
+      "country": "Тестовая страна",
+      "status": "offline",
+      "summary": "Профиль без предметов.",
+      "avatarColor": "4f6b4f"
+    },
+    {
+      "username": "test_private",
+      "mockPassword": "test-only-000",
+      "displayName": "Закрытый профиль",
+      "wallet": 0,
+      "inventoryPrivate": true,
+      "level": 3,
+      "memberSince": "2024-05-20",
+      "country": "Тестовая страна",
+      "status": "offline",
+      "summary": "Инвентарь скрыт настройками приватности.",
+      "avatarColor": "6b4f4f"
+    }
+  ],
+  "classes": {
+    "9000001_0": {
+      "name": "AK-47 | Наследство",
+      "market_hash_name": "AK-47 | Inheritance (Minimal Wear)",
+      "weapon": "AK-47",
+      "weaponTag": "weapon_ak47",
+      "type": "Rifle",
+      "rarity": "covert",
+      "exterior": 1,
+      "statTrak": false,
+      "marketable": true,
+      "mockPrice": 2500000
+    },
+    "9000002_0": {
+      "name": "StatTrak™ AK-47 | Наследство",
+      "market_hash_name": "StatTrak™ AK-47 | Inheritance (Well-Worn)",
+      "weapon": "AK-47",
+      "weaponTag": "weapon_ak47",
+      "type": "Rifle",
+      "rarity": "covert",
+      "exterior": 3,
+      "statTrak": true,
+      "marketable": true,
+      "mockPrice": 3100000
+    },
+    "9000003_0": {
+      "name": "Glock-18 | Тестовый",
+      "market_hash_name": "Glock-18 | Mock Test (Battle-Scarred)",
+      "weapon": "Glock-18",
+      "weaponTag": "weapon_glock",
+      "type": "Pistol",
+      "rarity": "milspec",
+      "exterior": 4,
+      "statTrak": false,
+      "marketable": true,
+      "mockPrice": 5000
+    },
+    "9000004_0": {
+      "name": "M4A4 | Макетный",
+      "market_hash_name": "M4A4 | Mock Layout (Field-Tested)",
+      "weapon": "M4A4",
+      "weaponTag": "weapon_m4a1",
+      "type": "Rifle",
+      "rarity": "classified",
+      "exterior": 2,
+      "statTrak": false,
+      "marketable": true,
+      "mockPrice": 800000
+    },
+    "9000005_0": {
+      "name": "AWP | Заглушка",
+      "market_hash_name": "AWP | Stub (Factory New)",
+      "weapon": "AWP",
+      "weaponTag": "weapon_awp",
+      "type": "Sniper Rifle",
+      "rarity": "restricted",
+      "exterior": 0,
+      "statTrak": false,
+      "marketable": true,
+      "mockPrice": 450000
+    },
+    "9000006_0": {
+      "name": "StatTrak™ USP-S | Фейковый",
+      "market_hash_name": "StatTrak™ USP-S | Fake (Field-Tested)",
+      "weapon": "USP-S",
+      "weaponTag": "weapon_usp_silencer",
+      "type": "Pistol",
+      "rarity": "industrial",
+      "exterior": 2,
+      "statTrak": true,
+      "marketable": true,
+      "mockPrice": 2000
+    },
+    "9000007_0": {
+      "name": "Тестовый кейс",
+      "market_hash_name": "Mock Test Case",
+      "weapon": null,
+      "weaponTag": null,
+      "type": "Container",
+      "rarity": "base",
+      "exterior": null,
+      "statTrak": false,
+      "marketable": true,
+      "mockPrice": 15000
+    },
+    "9000008_0": {
+      "name": "Медаль за службу (мок)",
+      "market_hash_name": "Mock Service Medal",
+      "weapon": null,
+      "weaponTag": null,
+      "type": "Collectible",
+      "rarity": "base",
+      "exterior": null,
+      "statTrak": false,
+      "marketable": false,
+      "tradable": false,
+      "mockPrice": null
+    },
+    "9000010_0": {
+      "weapon": "Нож-бабочка",
+      "weaponTag": "weapon_knife_butterfly",
+      "exterior": 2,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": false,
+      "name": "★ Нож-бабочка | Тестовый узор",
+      "market_hash_name": "★ Butterfly Knife | Test Pattern (Field-Tested)",
+      "type": "Knife",
+      "rarity": "covert",
+      "mockPrice": 95000000
+    },
+    "9000011_0": {
+      "weapon": "Перчатки",
+      "weaponTag": null,
+      "exterior": 3,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": false,
+      "name": "★ Спортивные перчатки | Макет",
+      "market_hash_name": "★ Sport Gloves | Mockup (Well-Worn)",
+      "type": "Gloves",
+      "rarity": "covert",
+      "mockPrice": 60000000
+    },
+    "9000012_0": {
+      "weapon": null,
+      "weaponTag": null,
+      "exterior": null,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": false,
+      "name": "Агент «Тестовый оперативник»",
+      "market_hash_name": "Agent Test Operative | Mock Unit",
+      "type": "Agent",
+      "rarity": "classified",
+      "mockPrice": 1200000
+    },
+    "9000013_0": {
+      "weapon": null,
+      "weaponTag": null,
+      "exterior": null,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": false,
+      "name": "Наклейка | Тестовая команда (голограмма)",
+      "market_hash_name": "Sticker | Test Team (Holo)",
+      "type": "Sticker",
+      "rarity": "restricted",
+      "mockPrice": 90000
+    },
+    "9000014_0": {
+      "weapon": null,
+      "weaponTag": null,
+      "exterior": null,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": false,
+      "name": "Наклейка | Заглушка",
+      "market_hash_name": "Sticker | Placeholder",
+      "type": "Sticker",
+      "rarity": "milspec",
+      "mockPrice": 1500
+    },
+    "9000015_0": {
+      "weapon": null,
+      "weaponTag": null,
+      "exterior": null,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": false,
+      "name": "Ключ от тестового кейса",
+      "market_hash_name": "Mock Test Case Key",
+      "type": "Key",
+      "rarity": "base",
+      "mockPrice": 120000,
+      "tradable": false
+    },
+    "9000016_0": {
+      "weapon": null,
+      "weaponTag": null,
+      "exterior": null,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": false,
+      "name": "Граффити | Тест",
+      "market_hash_name": "Sealed Graffiti | Test",
+      "type": "Graffiti",
+      "rarity": "milspec",
+      "mockPrice": 500
+    },
+    "9000017_0": {
+      "weapon": null,
+      "weaponTag": null,
+      "exterior": null,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": false,
+      "name": "Набор музыки | Тестовый звук",
+      "market_hash_name": "Music Kit | Mock Sound",
+      "type": "Music Kit",
+      "rarity": "milspec",
+      "mockPrice": 250000
+    },
+    "9000018_0": {
+      "weapon": "MP9",
+      "weaponTag": "weapon_mp9",
+      "exterior": 0,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": false,
+      "name": "MP9 | Песочница",
+      "market_hash_name": "MP9 | Sandbox (Factory New)",
+      "type": "SMG",
+      "rarity": "consumer",
+      "mockPrice": 300
+    },
+    "9000019_0": {
+      "weapon": "P90",
+      "weaponTag": "weapon_p90",
+      "exterior": 1,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": false,
+      "name": "P90 | Черновик",
+      "market_hash_name": "P90 | Draft (Minimal Wear)",
+      "type": "SMG",
+      "rarity": "industrial",
+      "mockPrice": 700
+    },
+    "9000020_0": {
+      "weapon": "Desert Eagle",
+      "weaponTag": "weapon_deagle",
+      "exterior": 2,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": true,
+      "name": "Сувенирный Desert Eagle | Стенд",
+      "market_hash_name": "Souvenir Desert Eagle | Test Bench (Field-Tested)",
+      "type": "Pistol",
+      "rarity": "restricted",
+      "mockPrice": 180000
+    },
+    "9000021_0": {
+      "weapon": "FAMAS",
+      "weaponTag": "weapon_famas",
+      "exterior": 4,
+      "statTrak": false,
+      "marketable": true,
+      "souvenir": false,
+      "name": "FAMAS | Прототип",
+      "market_hash_name": "FAMAS | Prototype (Battle-Scarred)",
+      "type": "Rifle",
+      "rarity": "milspec",
+      "mockPrice": 900
+    },
+    "9000022_0": {
+      "weapon": "Galil AR",
+      "weaponTag": "weapon_galilar",
+      "exterior": 2,
+      "statTrak": true,
+      "marketable": true,
+      "souvenir": false,
+      "name": "StatTrak™ Galil AR | Отладка",
+      "market_hash_name": "StatTrak™ Galil AR | Debug (Field-Tested)",
+      "type": "Rifle",
+      "rarity": "classified",
+      "mockPrice": 420000
+    }
+  },
+  "assets": [
+    {
+      "assetid": "100000000001",
+      "classid": "9000001",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.0712,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000002",
+      "classid": "9000002",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.4123,
+      "tradeHoldUntil": "2099-01-01T00:00:00Z"
+    },
+    {
+      "assetid": "100000000003",
+      "classid": "9000003",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.9,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000005",
+      "classid": "9000005",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.01,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000006",
+      "classid": "9000006",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.3,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000007",
+      "classid": "9000007",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000008",
+      "classid": "9000007",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000009",
+      "classid": "9000008",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000004",
+      "classid": "9000004",
+      "instanceid": "0",
+      "owner": "test_partner",
+      "paintwear": 0.2,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000010",
+      "classid": "9000010",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.31,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000011",
+      "classid": "9000011",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.41,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000012",
+      "classid": "9000012",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000013",
+      "classid": "9000013",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000014",
+      "classid": "9000013",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000015",
+      "classid": "9000014",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000016",
+      "classid": "9000014",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000017",
+      "classid": "9000014",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000018",
+      "classid": "9000015",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000019",
+      "classid": "9000015",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000020",
+      "classid": "9000016",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000021",
+      "classid": "9000016",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000022",
+      "classid": "9000017",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000023",
+      "classid": "9000018",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.02,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000024",
+      "classid": "9000018",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.05,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000025",
+      "classid": "9000019",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.09,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000026",
+      "classid": "9000020",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.22,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000027",
+      "classid": "9000021",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.71,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000028",
+      "classid": "9000022",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": 0.25,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000029",
+      "classid": "9000007",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000030",
+      "classid": "9000007",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000031",
+      "classid": "9000007",
+      "instanceid": "0",
+      "owner": "test_user",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000032",
+      "classid": "9000012",
+      "instanceid": "0",
+      "owner": "test_partner",
+      "paintwear": null,
+      "tradeHoldUntil": null
+    },
+    {
+      "assetid": "100000000033",
+      "classid": "9000005",
+      "instanceid": "0",
+      "owner": "test_private",
+      "paintwear": 0.03,
+      "tradeHoldUntil": null
+    }
+  ]
+}

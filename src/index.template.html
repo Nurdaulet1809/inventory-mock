@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<!-- Offline mock: CSP forbids any network requests from this page -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; form-action 'none'">
+<title>Инвентарь (МАКЕТ)</title>
+<style>
+  :root { --bg1:#10151d; --bg2:#1c2532; --panel:#16202d; --tile:#1f2a38; --text:#c9d3de; --muted:#7d8a99; --accent:#5aa9e6; }
+  * { box-sizing:border-box; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color:var(--text); margin:0;
+         background: linear-gradient(180deg, var(--bg2) 0%, var(--bg1) 420px) fixed; min-height:100vh; }
+  .topbar { display:flex; align-items:center; gap:14px; padding:10px 24px; background:#0b0f15; border-bottom:1px solid #263243; }
+  .brand { font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:14px; }
+  .badge { background:#8a5a00; color:#fff; font-size:11px; padding:2px 8px; border-radius:10px; font-weight:600; }
+  .banner { font-size:12px; color:var(--muted); margin-left:auto; }
+  main { max-width:1200px; margin:0 auto; padding:18px 24px; }
+  h1 { font-weight:300; font-size:26px; margin:6px 0 14px; } h1 small { color:var(--muted); font-size:14px; margin-left:8px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .layout { display:grid; grid-template-columns: 1fr 340px; gap:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:6px; align-content:start;
+          background:rgba(0,0,0,.25); padding:8px; border-radius:3px; min-height:240px; }
+  .card { position:relative; aspect-ratio:1/1; background:radial-gradient(circle at 50% 35%, #2b3a4d, var(--tile));
+          border:1px solid #2c3a4c; border-bottom:3px solid #888; border-radius:2px; padding:6px; cursor:pointer;
+          display:flex; flex-direction:column; justify-content:flex-end; font-size:11px; overflow:hidden; transition:border-color .1s, transform .1s; }
+  .card:hover { border-color:#6b7f96; transform:translateY(-1px); }
+  .card.sel { box-shadow:0 0 0 2px var(--accent) inset; }
+  .card .ico { position:absolute; inset:14px 6px auto 6px; text-align:center; font-weight:800; font-size:20px; color:#d6dee8; opacity:.85; letter-spacing:.02em; }
+  .card b { font-weight:600; line-height:1.15; } .card .muted { font-size:10px; }
+  .card .lock { position:absolute; top:4px; right:5px; font-size:10px; }
+  .card .st { position:absolute; top:4px; left:5px; font-size:10px; color:#cf6a32; font-weight:700; }
+  .covert{border-bottom-color:#eb4b4b}.classified{border-bottom-color:#d32ce6}.restricted{border-bottom-color:#8847ff}
+  .milspec{border-bottom-color:#4b69ff}.industrial{border-bottom-color:#5e98d9}.consumer{border-bottom-color:#b0c3d9}
+  .panel { background:var(--panel); padding:14px; border-radius:3px; margin-bottom:12px; border:1px solid #223042; }
+  #cardPanel { min-height:220px; } #cardTitle { font-size:18px; font-weight:600; display:block; margin-bottom:6px; }
+  .lock { color:#e0a030; font-size:12px; } .err { background:#4a1a1a; border:1px solid #7a2a2a; padding:10px; border-radius:3px; }
+  .empty { color:var(--muted); padding:40px; text-align:center; } .muted { color:var(--muted); font-size:12px; }
+  pre { white-space:pre-wrap; font-size:11px; margin:4px 0; color:#9fb0c2; }
+  input, select { background:#0e141c; color:var(--text); border:1px solid #2c3a4c; border-radius:2px; padding:6px 8px; }
+  button { background:linear-gradient(180deg,#3d6c94,#2a4f70); color:#fff; border:0; border-radius:2px; padding:6px 12px; cursor:pointer; }
+  button:hover { filter:brightness(1.15); } button:disabled { background:#333c47; color:#77818c; cursor:not-allowed; }
+  label { font-size:13px; color:var(--muted); }
+  #login { max-width:520px; margin:40px auto; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="topbar"><span class="brand">Mock Inventory</span><span class="badge">ТЕСТ</span><span class="banner">МАКЕТ: только тестовые аккаунты и моковые предметы. Steam и сеть не используются, ничего не сохраняется.</span></div>
+<main>
+
+<section id="login" class="panel">
+  <div class="row">
+    <select id="user">
+      <option value="test_user">test_user (5 предметов)</option>
+      <option value="test_empty">test_empty (пустой)</option>
+      <option value="test_partner">test_partner</option>
+    </select>
+    <button id="loginBtn">Войти тестовым пользователем</button>
+    <label>Сценарий загрузки:
+      <select id="fail">
+        <option value="">норма</option><option value="not_found">файл не найден</option>
+        <option value="bad_json">битый JSON</option><option value="bad_schema">битая схема</option>
+        <option value="timeout">таймаут</option><option value="server_error">ошибка 500</option>
+      </select></label>
+  </div>
+  <div class="muted">Пароль не вводится: подставляется моковый из mock_users.json.</div>
+  <div id="loginErr" class="err" hidden></div>
+</section>
+
+<section id="app" hidden>
+  <h1>Инвентарь <small>тестовые данные</small></h1>
+  <div class="row">
+    <b id="who"></b> · мок-кошелёк: <b id="wallet"></b> · <span id="count"></span>
+    <button id="logout">Выйти</button>
+  </div>
+  <div class="row">
+    <input id="q" placeholder="Поиск…">
+    <select id="fRarity"><option value="">Любая редкость</option></select>
+    <select id="fWeapon"><option value="">Любое оружие</option></select>
+    <label><input type="checkbox" id="fST"> только StatTrak™</label>
+    <label><input type="checkbox" id="fTrad"> только обмениваемые</label>
+    <select id="sortBy"><option value="rarity">по редкости</option><option value="price">по цене</option><option value="float">по float</option><option value="name">по имени</option></select>
+    <select id="sortDir"><option value="desc">↓</option><option value="asc">↑</option></select>
+  </div>
+  <div class="layout">
+    <div>
+      <div id="loading" class="muted" hidden>Загрузка…</div>
+      <div id="loadErr" class="err" hidden></div>
+      <div id="empty" class="empty" hidden></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div>
+      <div class="panel" id="cardPanel"><span class="muted">Выберите предмет</span></div>
+      <div class="panel">
+        <div class="row"><b>Журнал моковых изменений</b>
+          <button id="undo">Отменить</button><button id="reset">Сбросить всё</button></div>
+        <div id="log" class="muted">Пусто</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="src/inventory.js"></script>
+<script src="src/mockBackend.js"></script>
+<script>
+  // Inlined at build time from data/*.json (npm run build) so the page works from file:// without fetch
+  const ITEMS = /*__ITEMS__*/null;
+  const USERS = /*__USERS__*/null;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let be = null, inv = [], selected = null;
+
+  for (const [k, v] of Object.entries(RARITY_LABEL)) $('fRarity').insertAdjacentHTML('beforeend', `<option value="${k}">${v}</option>`);
+  for (const w of [...new Set(ITEMS.items.map((i) => i.weapon))]) $('fWeapon').insertAdjacentHTML('beforeend', `<option>${esc(w)}</option>`);
+
+  $('loginBtn').onclick = async () => {
+    $('loginErr').hidden = true;
+    be = new MockBackend(ITEMS, USERS, { failMode: $('fail').value || null });
+    const u = USERS.users.find((x) => x.username === $('user').value);
+    try { be.login(u.username, u.mockPassword); } catch (e) { $('loginErr').textContent = e.message; $('loginErr').hidden = false; return; }
+    $('login').hidden = true; $('app').hidden = false;
+    await reload();
+  };
+  $('logout').onclick = () => { be.logout(); be = null; selected = null; $('app').hidden = true; $('login').hidden = false; };
+
+  async function reload() {
+    $('loading').hidden = false; $('loadErr').hidden = true; $('grid').innerHTML = '';
+    try { inv = await be.loadInventory({ timeoutMs: 300 }); }
+    catch (e) { inv = []; $('loadErr').textContent = `Не удалось загрузить инвентарь: ${e.message} [${e.code || e.name}]`; $('loadErr').hidden = false; }
+    $('loading').hidden = true;
+    render();
+  }
+
+  function render() {
+    const me = be.users.get(be.session.username);
+    $('who').textContent = me.username; $('wallet').textContent = me.wallet;
+    $('count').textContent = `${inv.length}/${be.capacity}`;
+    let list = MockBackend.filter(inv, {
+      query: $('q').value, rarity: $('fRarity').value, weapon: $('fWeapon').value,
+      statTrak: $('fST').checked ? true : undefined, tradableOnly: $('fTrad').checked,
+    });
+    list = MockBackend.sort(list, $('sortBy').value, $('sortDir').value);
+    const errShown = !$('loadErr').hidden;
+    $('empty').hidden = errShown || list.length > 0;
+    $('empty').textContent = inv.length === 0 ? 'Инвентарь пуст' : 'Ничего не найдено по фильтрам';
+    $('grid').innerHTML = list.map((i) => `
+      <div class="card ${esc(i.rarity)} ${i.id === selected ? 'sel' : ''}" data-id="${esc(i.id)}">
+        <div class="ico">${esc(i.weapon)}</div>
+        ${i.statTrak ? '<span class="st">ST</span>' : ''}
+        ${i.tradeLockedUntil && new Date(i.tradeLockedUntil) > new Date() ? '<span class="lock">🔒 Трейд-лок</span>' : ''}
+        <b>${i.statTrak ? 'StatTrak™ ' : ''}${esc(i.name)}</b>
+        <span class="muted">${esc(wearFromFloat(i.float))}</span>
+      </div>`).join('');
+    renderCard(); renderLog();
+  }
+
+  function renderCard() {
+    if (!selected || !inv.some((i) => i.id === selected)) { selected = null; $('cardPanel').innerHTML = '<span class="muted">Выберите предмет</span>'; return; }
+    const c = be.itemCard(selected);
+    const others = USERS.users.map((u) => u.username).filter((n) => n !== be.session.username);
+    $('cardPanel').innerHTML = `
+      <b id="cardTitle">${esc(c.title)}</b><br>
+      Редкость: ${esc(c.rarity)}<br>Износ: ${esc(c.wear)} (float ${c.float})<br>
+      Мок-цена: ${c.mockPrice}<br>Обмен: ${c.tradable ? 'доступен' : '<span class="lock">трейд-лок</span>'}<br>
+      <div class="row" style="margin-top:8px">
+        <button id="aSell" ${c.actions.sell ? '' : 'disabled'}>Продать (мок)</button>
+        <select id="aTo">${others.map((n) => `<option>${esc(n)}</option>`).join('')}</select>
+        <button id="aTrade" ${c.actions.trade ? '' : 'disabled'}>Обменять (мок)</button>
+        <button id="aDel">Удалить (мок)</button>
+      </div><div id="actErr" class="err" hidden></div>`;
+    const act = async (fn) => { try { fn(); selected = null; await reload(); } catch (e) { $('actErr').textContent = e.message; $('actErr').hidden = false; } };
+    $('aSell').onclick = () => act(() => be.sell(c.id));
+    $('aTrade').onclick = () => act(() => be.trade(c.id, $('aTo').value));
+    $('aDel').onclick = () => act(() => be.delete(c.id));
+  }
+
+  function renderLog() {
+    $('log').innerHTML = be.changelog.length ? be.changelog.map((e) => `
+      <div class="logEntry"><b>#${e.n} ${esc(e.action)}</b> ${esc(e.itemId)}${e.to ? ' → ' + esc(e.to) : ''}${e.mockPrice ? ' (+' + e.mockPrice + ')' : ''}
+      ${Object.keys(e.before).map((u) => `<pre>${esc(u)}: wallet ${e.before[u].wallet} → ${e.after[u].wallet}
+  inventory [${e.before[u].inventory.join(', ')}]
+         → [${e.after[u].inventory.join(', ')}]</pre>`).join('')}</div>`).join('') : 'Пусто';
+  }
+
+  $('grid').onclick = (e) => { const c = e.target.closest('.card'); if (c) { selected = c.dataset.id; render(); } };
+  for (const id of ['q', 'fRarity', 'fWeapon', 'fST', 'fTrad', 'sortBy', 'sortDir']) $(id).oninput = render;
+  $('undo').onclick = async () => { try { be.undo(); } catch {} await reload(); };
+  $('reset').onclick = async () => { const u = be.session.username; be.reset(); const x = USERS.users.find((v) => v.username === u); be.login(u, x.mockPassword); selected = null; await reload(); };
+</script>
+</main>
+</body>
+</html>

@@ -1,0 +1,189 @@
+{
+  "name": "Расход: ConsumeItem и нехватка предметов",
+  "description": "Частичный и полный расход, нехватка, повтор requestid",
+  "seed": 42,
+  "clock": "2026-11-18T12:00:00Z",
+  "steps": [
+    {
+      "id": "consume_partial",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "7000000004",
+          "quantity": 2
+        }
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "some": [
+            {
+              "itemid": "7000000004",
+              "quantity": 3,
+              "state": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "insufficient",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "7000000004",
+          "quantity": 4
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "INSUFFICIENT_ITEMS",
+        "inventory": {
+          "steamid": "90000000000000001",
+          "quantityOf": {
+            "102": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "consume_all",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "7000000004",
+          "quantity": 3,
+          "requestid": "2001"
+        }
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "some": [
+            {
+              "itemid": "7000000004",
+              "quantity": 0,
+              "state": "removed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "consume_all_replay",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "7000000004",
+          "quantity": 3,
+          "requestid": "2001"
+        }
+      },
+      "expect": {
+        "success": true,
+        "replayed": true
+      }
+    },
+    {
+      "id": "consume_removed",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "7000000004",
+          "quantity": 1
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "INVALID_OPERATION"
+      }
+    },
+    {
+      "id": "consume_foreign",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "7000000008",
+          "quantity": 1
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "ITEM_NOT_FOUND"
+      }
+    },
+    {
+      "id": "consume_zero",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "7000000001",
+          "quantity": 0
+        }
+      },
+      "expect": {
+        "http": 400,
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "consume_bad_itemid",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "-5",
+          "quantity": 1
+        }
+      },
+      "expect": {
+        "http": 400,
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "journal_records_result",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "items": {
+          "count": 6
+        },
+        "journalLast": {
+          "method": "GetInventory",
+          "outcome": "ok",
+          "actor": "test_publisher"
+        }
+      }
+    }
+  ]
+}

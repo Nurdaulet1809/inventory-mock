@@ -1,0 +1,271 @@
+{
+  "_comment": "MOCK ONLY. Local fixture for the Inventory Service simulator. Fake appid, fake SteamID-like ids (not 7656119... range), fake tokens, fake items. Not connected to Steam.",
+  "appid": 9990001,
+  "clock": "2026-11-18T12:00:00Z",
+  "seed": 42,
+  "modifyRateLimitPerMinute": 10,
+  "tokens": {
+    "sim-publisher-token": {
+      "label": "test_publisher",
+      "scopes": [
+        "inventory:read",
+        "inventory:write"
+      ],
+      "steamid": null
+    },
+    "sim-readonly-token": {
+      "label": "test_readonly",
+      "scopes": [
+        "inventory:read"
+      ],
+      "steamid": null
+    },
+    "sim-player1-token": {
+      "label": "test_player_1 (self)",
+      "scopes": [
+        "inventory:read:self"
+      ],
+      "steamid": "90000000000000001"
+    },
+    "sim-client1-token": {
+      "label": "test_player_1 (игровой клиент, свой инвентарь)",
+      "scopes": [
+        "inventory:read:self",
+        "inventory:write:self"
+      ],
+      "steamid": "90000000000000001"
+    }
+  },
+  "users": [
+    {
+      "steamid": "90000000000000001",
+      "name": "test_player_1",
+      "ownsApp": true,
+      "freeLicenseInactive": false,
+      "ownedApps": [
+        9990001,
+        9990002
+      ],
+      "playtimeMinutes": {
+        "9990001": 120
+      },
+      "achievements": [
+        "TEST_ACH_1"
+      ]
+    },
+    {
+      "steamid": "90000000000000002",
+      "name": "test_player_2",
+      "ownsApp": true,
+      "freeLicenseInactive": false,
+      "ownedApps": [
+        9990001
+      ],
+      "playtimeMinutes": {
+        "9990001": 5
+      },
+      "achievements": []
+    },
+    {
+      "steamid": "90000000000000003",
+      "name": "test_no_license",
+      "ownsApp": false,
+      "freeLicenseInactive": false,
+      "ownedApps": [],
+      "playtimeMinutes": {},
+      "achievements": []
+    },
+    {
+      "steamid": "90000000000000004",
+      "name": "test_free_inactive",
+      "ownsApp": true,
+      "freeLicenseInactive": true,
+      "ownedApps": [
+        9990001
+      ],
+      "playtimeMinutes": {},
+      "achievements": []
+    }
+  ],
+  "itemdefs": [
+    {
+      "itemdefid": 100,
+      "type": "item",
+      "name": "Тестовое дерево (обычное)",
+      "tags": "type:tree;rarity:common",
+      "tradable": true,
+      "marketable": true
+    },
+    {
+      "itemdefid": 101,
+      "type": "item",
+      "name": "Тестовый камень",
+      "tags": "type:stone;rarity:common",
+      "tradable": true,
+      "marketable": true
+    },
+    {
+      "itemdefid": 102,
+      "type": "item",
+      "name": "Тестовое зелье",
+      "tags": "type:potion;rarity:common",
+      "auto_stack": true,
+      "tradable": false,
+      "marketable": false
+    },
+    {
+      "itemdefid": 103,
+      "type": "item",
+      "name": "Тестовый металл",
+      "tags": "type:metal;rarity:uncommon",
+      "tradable": true,
+      "marketable": true
+    },
+    {
+      "itemdefid": 200,
+      "type": "item",
+      "name": "Тестовый молот (крафт)",
+      "tags": "rarity:rare",
+      "exchange": "100x2,101;103x3",
+      "tradable": true,
+      "marketable": true
+    },
+    {
+      "itemdefid": 201,
+      "type": "item",
+      "name": "Тестовая пыль (переработка)",
+      "tags": "rarity:dust",
+      "exchange": "rarity:common*5",
+      "auto_stack": true,
+      "tradable": false,
+      "marketable": false
+    },
+    {
+      "itemdefid": 300,
+      "type": "bundle",
+      "name": "Тестовый набор новичка",
+      "bundle": "100x2;101x1;102x3"
+    },
+    {
+      "itemdefid": 301,
+      "type": "generator",
+      "name": "Тестовый генератор ресурсов",
+      "bundle": "100x70;101x25;103x5"
+    },
+    {
+      "itemdefid": 400,
+      "type": "item",
+      "name": "Промо: тестовый значок (manual)",
+      "promo": "manual",
+      "granted_manually": true,
+      "tradable": false,
+      "marketable": false
+    },
+    {
+      "itemdefid": 401,
+      "type": "item",
+      "name": "Промо: владеешь второй тестовой игрой",
+      "promo": "owns:9990002",
+      "tradable": false,
+      "marketable": false
+    },
+    {
+      "itemdefid": 402,
+      "type": "item",
+      "name": "Промо: сыграл 60 минут",
+      "promo": "played:9990001/60",
+      "tradable": false,
+      "marketable": false
+    },
+    {
+      "itemdefid": 500,
+      "type": "playtimegenerator",
+      "name": "Тестовый дроп за игровое время",
+      "bundle": "100x1"
+    },
+    {
+      "itemdefid": 110,
+      "type": "item",
+      "name": "AK-47 | Inheritance",
+      "market_hash_name": "AK-47 | Inheritance (Minimal Wear)",
+      "tags": "type:rifle;rarity:covert",
+      "tradable": true,
+      "marketable": true
+    }
+  ],
+  "items": [
+    {
+      "itemid": "7000000001",
+      "owner": "90000000000000001",
+      "itemdefid": 100,
+      "quantity": 1,
+      "acquired": "2026-11-01T10:00:00Z",
+      "origin": "fixture"
+    },
+    {
+      "itemid": "7000000002",
+      "owner": "90000000000000001",
+      "itemdefid": 100,
+      "quantity": 1,
+      "acquired": "2026-11-01T10:00:00Z",
+      "origin": "fixture"
+    },
+    {
+      "itemid": "7000000003",
+      "owner": "90000000000000001",
+      "itemdefid": 101,
+      "quantity": 1,
+      "acquired": "2026-11-01T10:00:00Z",
+      "origin": "fixture"
+    },
+    {
+      "itemid": "7000000004",
+      "owner": "90000000000000001",
+      "itemdefid": 102,
+      "quantity": 5,
+      "acquired": "2026-11-01T10:00:00Z",
+      "origin": "fixture"
+    },
+    {
+      "itemid": "7000000005",
+      "owner": "90000000000000001",
+      "itemdefid": 103,
+      "quantity": 1,
+      "acquired": "2026-11-02T10:00:00Z",
+      "origin": "fixture",
+      "tradeRestrictedUntil": "2026-11-25T00:00:00Z"
+    },
+    {
+      "itemid": "7000000006",
+      "owner": "90000000000000001",
+      "itemdefid": 103,
+      "quantity": 1,
+      "acquired": "2026-11-02T10:00:00Z",
+      "origin": "fixture"
+    },
+    {
+      "itemid": "7000000007",
+      "owner": "90000000000000001",
+      "itemdefid": 103,
+      "quantity": 1,
+      "acquired": "2026-11-02T10:00:00Z",
+      "origin": "fixture"
+    },
+    {
+      "itemid": "7000000008",
+      "owner": "90000000000000002",
+      "itemdefid": 100,
+      "quantity": 1,
+      "acquired": "2026-11-03T10:00:00Z",
+      "origin": "fixture"
+    },
+    {
+      "itemid": "7000000009",
+      "owner": "90000000000000002",
+      "itemdefid": 102,
+      "quantity": 2,
+      "acquired": "2026-11-03T10:00:00Z",
+      "origin": "fixture"
+    }
+  ]
+}

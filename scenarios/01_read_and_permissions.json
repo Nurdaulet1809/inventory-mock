@@ -1,0 +1,286 @@
+{
+  "name": "Чтение и права доступа",
+  "description": "GetInventory/GetItemDefs/GetQuantity, токены, ключи, валидация",
+  "seed": 42,
+  "clock": "2026-11-18T12:00:00Z",
+  "steps": [
+    {
+      "id": "inventory_publisher",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "http": 200,
+        "success": true,
+        "items": {
+          "count": 7
+        }
+      }
+    },
+    {
+      "id": "inventory_self",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-player1-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "http": 200,
+        "success": true,
+        "items": {
+          "count": 7
+        }
+      }
+    },
+    {
+      "id": "inventory_other_forbidden",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-player1-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002"
+        }
+      },
+      "expect": {
+        "http": 403,
+        "success": false,
+        "code": "FORBIDDEN"
+      }
+    },
+    {
+      "id": "no_token",
+      "call": {
+        "method": "GetInventory",
+        "token": null,
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "http": 401,
+        "code": "UNAUTHORIZED"
+      }
+    },
+    {
+      "id": "unknown_token",
+      "call": {
+        "method": "GetInventory",
+        "token": "guessed-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "http": 401,
+        "code": "UNAUTHORIZED"
+      }
+    },
+    {
+      "id": "api_key_refused",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "key": "ANYKEY"
+        }
+      },
+      "expect": {
+        "http": 400,
+        "code": "KEY_NOT_ACCEPTED"
+      }
+    },
+    {
+      "id": "readonly_cannot_write",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-readonly-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": [
+            100
+          ]
+        }
+      },
+      "expect": {
+        "http": 403,
+        "code": "FORBIDDEN"
+      }
+    },
+    {
+      "id": "player_cannot_write",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-player1-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "7000000004",
+          "quantity": 1
+        }
+      },
+      "expect": {
+        "http": 403,
+        "code": "FORBIDDEN"
+      }
+    },
+    {
+      "id": "wrong_appid",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 480,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "http": 400,
+        "code": "INVALID_PARAM",
+        "errorIncludes": "appid"
+      }
+    },
+    {
+      "id": "bad_steamid",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "abc"
+        }
+      },
+      "expect": {
+        "http": 400,
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "unknown_user",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000999"
+        }
+      },
+      "expect": {
+        "http": 400,
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "itemdefs_all",
+      "call": {
+        "method": "GetItemDefs",
+        "token": "sim-player1-token",
+        "params": {
+          "appid": 9990001
+        }
+      },
+      "expect": {
+        "http": 200,
+        "items": {
+          "count": 13
+        }
+      }
+    },
+    {
+      "id": "itemdefs_filter",
+      "call": {
+        "method": "GetItemDefs",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "itemdefids": [
+            200,
+            300
+          ]
+        }
+      },
+      "expect": {
+        "http": 200,
+        "items": {
+          "count": 2,
+          "some": [
+            {
+              "itemdefid": 200,
+              "exchange": "100x2,101;103x3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "quantity",
+      "call": {
+        "method": "GetQuantity",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": [
+            100,
+            102,
+            103,
+            999
+          ]
+        }
+      },
+      "expect": {
+        "http": 200,
+        "success": false,
+        "code": "UNKNOWN_ITEMDEF"
+      }
+    },
+    {
+      "id": "quantity_ok",
+      "call": {
+        "method": "GetQuantity",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": [
+            100,
+            102,
+            103
+          ]
+        }
+      },
+      "expect": {
+        "http": 200,
+        "items": {
+          "some": [
+            {
+              "itemdefid": 100,
+              "quantity": 2
+            },
+            {
+              "itemdefid": 102,
+              "quantity": 5
+            },
+            {
+              "itemdefid": 103,
+              "quantity": 3
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

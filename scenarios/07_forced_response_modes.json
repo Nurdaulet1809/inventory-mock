@@ -1,0 +1,360 @@
+{
+  "name": "Настраиваемые ответы",
+  "description": "Все режимы: успех, пусто, нехватка, конфликт, недопустимая операция, задержка, временная ошибка, ограничение по методам и числу вызовов",
+  "seed": 42,
+  "clock": "2026-11-18T12:00:00Z",
+  "steps": [
+    {
+      "id": "mode_success",
+      "control": {
+        "scenario": {
+          "mode": "success"
+        }
+      }
+    },
+    {
+      "id": "success",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "http": 200,
+        "items": {
+          "count": 7
+        }
+      }
+    },
+    {
+      "id": "mode_empty",
+      "control": {
+        "scenario": {
+          "mode": "empty_inventory"
+        }
+      }
+    },
+    {
+      "id": "empty_inventory",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "http": 200,
+        "success": true,
+        "items": {
+          "count": 0
+        }
+      }
+    },
+    {
+      "id": "empty_quantity",
+      "call": {
+        "method": "GetQuantity",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": [
+            100
+          ]
+        }
+      },
+      "expect": {
+        "items": {
+          "some": [
+            {
+              "itemdefid": 100,
+              "quantity": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mode_insufficient",
+      "control": {
+        "scenario": {
+          "mode": "insufficient_items"
+        }
+      }
+    },
+    {
+      "id": "forced_insufficient",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "7000000004",
+          "quantity": 1
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "INSUFFICIENT_ITEMS",
+        "inventory": {
+          "steamid": "90000000000000001",
+          "quantityOf": {
+            "102": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "mode_conflict",
+      "control": {
+        "scenario": {
+          "mode": "version_conflict"
+        }
+      }
+    },
+    {
+      "id": "forced_conflict",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1895000000,
+            "updates": [
+              {
+                "itemid": "7000000001",
+                "property_name": "x",
+                "property_value_int": 1
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "success": false,
+        "code": "VERSION_CONFLICT"
+      }
+    },
+    {
+      "id": "mode_invalid",
+      "control": {
+        "scenario": {
+          "mode": "invalid_operation"
+        }
+      }
+    },
+    {
+      "id": "forced_invalid",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": [
+            100
+          ]
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "INVALID_OPERATION",
+        "inventory": {
+          "steamid": "90000000000000001",
+          "count": 7
+        }
+      }
+    },
+    {
+      "id": "reads_unaffected_by_invalid",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "count": 7
+        }
+      }
+    },
+    {
+      "id": "mode_delay",
+      "control": {
+        "scenario": {
+          "mode": "delay",
+          "delayMs": 1500
+        }
+      }
+    },
+    {
+      "id": "delayed_success",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "http": 200,
+        "items": {
+          "count": 7
+        },
+        "journalLast": {
+          "scenario": "delay",
+          "outcome": "ok"
+        }
+      }
+    },
+    {
+      "id": "mode_temp_2x",
+      "control": {
+        "scenario": {
+          "mode": "temporary_error",
+          "times": 2
+        }
+      }
+    },
+    {
+      "id": "temp_1",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "http": 503,
+        "code": "TEMPORARY_ERROR"
+      }
+    },
+    {
+      "id": "temp_2",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": [
+            100
+          ]
+        }
+      },
+      "expect": {
+        "http": 503,
+        "code": "TEMPORARY_ERROR",
+        "inventory": {
+          "steamid": "90000000000000001",
+          "count": 7
+        }
+      }
+    },
+    {
+      "id": "temp_then_recovers",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "http": 200,
+        "items": {
+          "count": 7
+        }
+      }
+    },
+    {
+      "id": "mode_temp_only_consume",
+      "control": {
+        "scenario": {
+          "mode": "temporary_error",
+          "methods": [
+            "ConsumeItem"
+          ]
+        }
+      }
+    },
+    {
+      "id": "other_method_ok",
+      "call": {
+        "method": "GetInventory",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001"
+        }
+      },
+      "expect": {
+        "http": 200
+      }
+    },
+    {
+      "id": "consume_temp",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "7000000004",
+          "quantity": 1
+        }
+      },
+      "expect": {
+        "http": 503,
+        "code": "TEMPORARY_ERROR"
+      }
+    },
+    {
+      "id": "back_to_success",
+      "control": {
+        "scenario": {
+          "mode": "success"
+        }
+      }
+    },
+    {
+      "id": "consume_ok",
+      "call": {
+        "method": "ConsumeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemid": "7000000004",
+          "quantity": 1
+        }
+      },
+      "expect": {
+        "success": true,
+        "inventory": {
+          "steamid": "90000000000000001",
+          "quantityOf": {
+            "102": 4
+          }
+        }
+      }
+    }
+  ]
+}

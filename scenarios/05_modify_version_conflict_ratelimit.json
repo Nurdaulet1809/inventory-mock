@@ -1,0 +1,355 @@
+{
+  "name": "Свойства: ModifyItems, конфликт версии, лимит",
+  "description": "Динамические свойства через input_json, timestamp-конфликт, лимит частоты",
+  "seed": 42,
+  "clock": "2026-11-18T12:00:00Z",
+  "steps": [
+    {
+      "id": "set_props",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003300,
+            "updates": [
+              {
+                "itemid": "7000000001",
+                "property_name": "fx",
+                "property_value_string": "glow"
+              },
+              {
+                "itemid": "7000000001",
+                "property_name": "level",
+                "property_value_int": 3
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "some": [
+            {
+              "itemid": "7000000001",
+              "dynamic_props": "{\"fx\":\"glow\",\"level\":3}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "stale_timestamp_conflict",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003200,
+            "updates": [
+              {
+                "itemid": "7000000001",
+                "property_name": "fx",
+                "remove_property": true
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "success": false,
+        "code": "VERSION_CONFLICT"
+      }
+    },
+    {
+      "id": "remove_prop",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003400,
+            "updates": [
+              {
+                "itemid": "7000000001",
+                "property_name": "fx",
+                "remove_property": true
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "some": [
+            {
+              "dynamic_props": "{\"level\":3}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "two_values_invalid",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003400,
+            "updates": [
+              {
+                "itemid": "7000000002",
+                "property_name": "x",
+                "property_value_int": 1,
+                "property_value_bool": true
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "http": 400,
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "bad_prop_name",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003400,
+            "updates": [
+              {
+                "itemid": "7000000002",
+                "property_name": "bad name!",
+                "property_value_int": 1
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "http": 400,
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "missing_input_json",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001
+        }
+      },
+      "expect": {
+        "http": 400,
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "rate_6",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003400,
+            "updates": [
+              {
+                "itemid": "7000000002",
+                "property_name": "n",
+                "property_value_int": 6
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "id": "rate_7",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003400,
+            "updates": [
+              {
+                "itemid": "7000000002",
+                "property_name": "n",
+                "property_value_int": 7
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "id": "rate_8",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003400,
+            "updates": [
+              {
+                "itemid": "7000000002",
+                "property_name": "n",
+                "property_value_int": 8
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "id": "rate_9",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003400,
+            "updates": [
+              {
+                "itemid": "7000000002",
+                "property_name": "n",
+                "property_value_int": 9
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "id": "rate_10",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003400,
+            "updates": [
+              {
+                "itemid": "7000000002",
+                "property_name": "n",
+                "property_value_int": 10
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "id": "rate_11_limited",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003400,
+            "updates": [
+              {
+                "itemid": "7000000002",
+                "property_name": "n",
+                "property_value_int": 11
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "http": 429,
+        "code": "RATE_LIMITED"
+      }
+    },
+    {
+      "id": "advance_clock_61s",
+      "control": {
+        "clock": {
+          "clock": "2026-11-18T12:01:15Z"
+        }
+      }
+    },
+    {
+      "id": "after_window_ok",
+      "call": {
+        "method": "ModifyItems",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "input_json": {
+            "steamid": "90000000000000001",
+            "timestamp": 1795003400,
+            "updates": [
+              {
+                "itemid": "7000000002",
+                "property_name": "n",
+                "property_value_int": 12
+              }
+            ]
+          }
+        },
+        "as": "json"
+      },
+      "expect": {
+        "success": true
+      }
+    }
+  ]
+}

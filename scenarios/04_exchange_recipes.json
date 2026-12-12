@@ -1,0 +1,231 @@
+{
+  "name": "Крафт: ExchangeItem и рецепты",
+  "description": "Рецепты по itemdef и по тегам, точное совпадение, ограничения входов",
+  "seed": 42,
+  "clock": "2026-11-18T12:00:00Z",
+  "steps": [
+    {
+      "id": "length_mismatch",
+      "call": {
+        "method": "ExchangeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "materialsitemid": [
+            "7000000001",
+            "7000000002"
+          ],
+          "materialsquantity": [
+            1
+          ],
+          "outputitemdefid": 200
+        }
+      },
+      "expect": {
+        "http": 400,
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "no_recipe_on_target",
+      "call": {
+        "method": "ExchangeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "materialsitemid": [
+            "7000000001"
+          ],
+          "materialsquantity": [
+            1
+          ],
+          "outputitemdefid": 100
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "NO_MATCHING_RECIPE"
+      }
+    },
+    {
+      "id": "not_satisfied_unchanged",
+      "call": {
+        "method": "ExchangeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "materialsitemid": [
+            "7000000001",
+            "7000000003"
+          ],
+          "materialsquantity": [
+            1,
+            1
+          ],
+          "outputitemdefid": 200
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "NO_MATCHING_RECIPE",
+        "inventory": {
+          "steamid": "90000000000000001",
+          "count": 7
+        }
+      }
+    },
+    {
+      "id": "surplus_rejected",
+      "call": {
+        "method": "ExchangeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "materialsitemid": [
+            "7000000001",
+            "7000000002",
+            "7000000003",
+            "7000000006"
+          ],
+          "materialsquantity": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "outputitemdefid": 200
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "NO_MATCHING_RECIPE"
+      }
+    },
+    {
+      "id": "recipe_2_metal_x3",
+      "call": {
+        "method": "ExchangeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "materialsitemid": [
+            "7000000005",
+            "7000000006",
+            "7000000007"
+          ],
+          "materialsquantity": [
+            1,
+            1,
+            1
+          ],
+          "outputitemdefid": 200
+        }
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "count": 4,
+          "some": [
+            {
+              "itemdefid": 200,
+              "origin": "exchange",
+              "trade_restricted_until": "20261125T000000Z"
+            },
+            {
+              "itemid": "7000000005",
+              "state": "removed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "recipe_1_tree2_stone",
+      "call": {
+        "method": "ExchangeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "materialsitemid": [
+            "7000000001",
+            "7000000002",
+            "7000000003"
+          ],
+          "materialsquantity": [
+            1,
+            1,
+            1
+          ],
+          "outputitemdefid": 200
+        }
+      },
+      "expect": {
+        "success": true,
+        "inventory": {
+          "steamid": "90000000000000001",
+          "quantityOf": {
+            "200": 2,
+            "100": 0,
+            "101": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "tag_recipe_needs_5_common",
+      "call": {
+        "method": "ExchangeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "materialsitemid": [
+            "7000000004"
+          ],
+          "materialsquantity": [
+            5
+          ],
+          "outputitemdefid": 201
+        }
+      },
+      "expect": {
+        "success": true,
+        "inventory": {
+          "steamid": "90000000000000001",
+          "quantityOf": {
+            "201": 1,
+            "102": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "insufficient_material_qty",
+      "call": {
+        "method": "ExchangeItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "materialsitemid": [
+            "7000000009"
+          ],
+          "materialsquantity": [
+            5
+          ],
+          "outputitemdefid": 201
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "INSUFFICIENT_ITEMS"
+      }
+    }
+  ]
+}

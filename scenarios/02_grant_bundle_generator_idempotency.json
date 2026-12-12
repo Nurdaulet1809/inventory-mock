@@ -1,0 +1,316 @@
+{
+  "name": "Выдача: AddItem, наборы, генераторы, requestid",
+  "description": "AddItem с раскрытием bundle/generator, лицензии, идемпотентность",
+  "seed": 42,
+  "clock": "2026-11-18T12:00:00Z",
+  "steps": [
+    {
+      "id": "add_plain",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            103
+          ]
+        }
+      },
+      "expect": {
+        "http": 200,
+        "success": true,
+        "items": {
+          "count": 1,
+          "some": [
+            {
+              "itemdefid": 103,
+              "origin": "external"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "add_bundle",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            300
+          ]
+        }
+      },
+      "expect": {
+        "http": 200,
+        "items": {
+          "count": 4,
+          "some": [
+            {
+              "itemdefid": 102,
+              "quantity": 5
+            }
+          ]
+        },
+        "inventory": {
+          "steamid": "90000000000000002",
+          "quantityOf": {
+            "100": 3,
+            "101": 1,
+            "102": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "add_generator",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            301
+          ]
+        }
+      },
+      "expect": {
+        "http": 200,
+        "items": {
+          "count": 1,
+          "everyIn": {
+            "itemdefid": [
+              100,
+              101,
+              103
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "unknown_itemdef",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            100,
+            999
+          ]
+        }
+      },
+      "expect": {
+        "http": 200,
+        "success": false,
+        "code": "UNKNOWN_ITEMDEF"
+      }
+    },
+    {
+      "id": "no_license",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000003",
+          "itemdefid": [
+            100
+          ]
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "NO_APP_LICENSE"
+      }
+    },
+    {
+      "id": "free_license_inactive",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000004",
+          "itemdefid": [
+            100
+          ]
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "FREE_LICENSE_INACTIVE"
+      }
+    },
+    {
+      "id": "playtimegenerator_not_grantable",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            500
+          ]
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "INVALID_OPERATION"
+      }
+    },
+    {
+      "id": "requestid_first",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            101
+          ],
+          "requestid": "1001"
+        }
+      },
+      "expect": {
+        "success": true,
+        "replayed": false
+      }
+    },
+    {
+      "id": "requestid_replay",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            101
+          ],
+          "requestid": "1001"
+        }
+      },
+      "expect": {
+        "success": true,
+        "replayed": true,
+        "items": {
+          "count": 1
+        },
+        "inventory": {
+          "steamid": "90000000000000002",
+          "quantityOf": {
+            "101": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "requestid_failed_then_retry_1",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            999
+          ],
+          "requestid": "1002"
+        }
+      },
+      "expect": {
+        "success": false,
+        "code": "UNKNOWN_ITEMDEF"
+      }
+    },
+    {
+      "id": "requestid_failed_then_retry_2",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            103
+          ],
+          "requestid": "1002"
+        }
+      },
+      "expect": {
+        "success": true,
+        "replayed": false
+      }
+    },
+    {
+      "id": "trade_restriction",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            100
+          ],
+          "trade_restriction": 1
+        }
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "some": [
+            {
+              "trade_restricted_until": "20261125T120012Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "json_body",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            100
+          ]
+        },
+        "as": "json"
+      },
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "id": "input_json",
+      "call": {
+        "method": "AddItem",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000002",
+          "itemdefid": [
+            100
+          ]
+        },
+        "as": "input_json"
+      },
+      "expect": {
+        "success": true
+      }
+    }
+  ]
+}

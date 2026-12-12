@@ -1,0 +1,15 @@
+{
+  "name": "inventory-mock",
+  "private": true,
+  "description": "Local offline inventory test stand (Steam-like UX). No external services.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tools/check-offline.js && node --require ./tests/no-network.js --test tests/steam_api.test.js tests/server.test.js tests/invsvc.test.js tests/providers.test.js tests/steam-diag.test.js tests/inventory-service-provider.test.js tests/client-sdk.test.js tests/coverage-guard.test.js && node --require ./tests/no-network.js tools/run-scenarios.js",
+    "ui-test": "python3 tests/ui_test.py",
+    "reset": "node -e \"require('fs').copyFileSync('data/steam_mock_db.backup.json','data/steam_mock_db.json')\"",
+    "check": "node tools/check-offline.js",
+    "scenarios": "node --require ./tests/no-network.js tools/run-scenarios.js",
+    "diag:steam": "node tools/steam-diag.js",
+    "report:methods": "node --require ./tests/no-network.js tools/method-report.js"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "_comment": "MOCK DATA ONLY. Not connected to Steam. IDs, prices and values are fake.",
+  "capacity": 10,
+  "items": [
+    { "id": "mock-0001", "name": "AK-47 | Наследство", "weapon": "AK-47", "skin": "Наследство", "rarity": "covert", "float": 0.0712, "statTrak": false, "tradeLockedUntil": null, "mockPrice": 100 },
+    { "id": "mock-0002", "name": "AK-47 | Наследство", "weapon": "AK-47", "skin": "Наследство", "rarity": "covert", "float": 0.4123, "statTrak": true, "tradeLockedUntil": "2099-01-01T00:00:00Z", "mockPrice": 150 },
+    { "id": "mock-0003", "name": "Glock-18 | Тестовый", "weapon": "Glock-18", "skin": "Тестовый", "rarity": "milspec", "float": 0.9, "statTrak": false, "tradeLockedUntil": null, "mockPrice": 2 },
+    { "id": "mock-0004", "name": "M4A4 | Макетный", "weapon": "M4A4", "skin": "Макетный", "rarity": "classified", "float": 0.2, "statTrak": false, "tradeLockedUntil": null, "mockPrice": 40 },
+    { "id": "mock-0005", "name": "AWP | Заглушка", "weapon": "AWP", "skin": "Заглушка", "rarity": "restricted", "float": 0.01, "statTrak": false, "tradeLockedUntil": null, "mockPrice": 25 },
+    { "id": "mock-0006", "name": "USP-S | Фейковый", "weapon": "USP-S", "skin": "Фейковый", "rarity": "industrial", "float": 0.3, "statTrak": true, "tradeLockedUntil": null, "mockPrice": 1 }
+  ]
+}

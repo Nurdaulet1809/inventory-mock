@@ -1,0 +1,107 @@
+{
+  "name": "Объединение: Consolidate",
+  "description": "Объединение стопок, пропуск ограниченных без force",
+  "seed": 42,
+  "clock": "2026-11-18T12:00:00Z",
+  "steps": [
+    {
+      "id": "consolidate_skips_restricted",
+      "call": {
+        "method": "Consolidate",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": [
+            103
+          ]
+        }
+      },
+      "expect": {
+        "success": true,
+        "inventory": {
+          "steamid": "90000000000000001",
+          "count": 6,
+          "quantityOf": {
+            "103": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "consolidate_force",
+      "call": {
+        "method": "Consolidate",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": [
+            103
+          ],
+          "force": 1
+        }
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "some": [
+            {
+              "itemdefid": 103,
+              "quantity": 3,
+              "trade_restricted_until": "20261125T000000Z"
+            }
+          ]
+        },
+        "inventory": {
+          "steamid": "90000000000000001",
+          "count": 5
+        }
+      }
+    },
+    {
+      "id": "consolidate_trees",
+      "call": {
+        "method": "Consolidate",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": [
+            100
+          ]
+        }
+      },
+      "expect": {
+        "success": true,
+        "inventory": {
+          "steamid": "90000000000000001",
+          "count": 4,
+          "quantityOf": {
+            "100": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "nothing_to_do",
+      "call": {
+        "method": "Consolidate",
+        "token": "sim-publisher-token",
+        "params": {
+          "appid": 9990001,
+          "steamid": "90000000000000001",
+          "itemdefid": [
+            101
+          ]
+        }
+      },
+      "expect": {
+        "success": true,
+        "items": {
+          "count": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Mock Inventory (ТЕСТ)</title>
+<style>
+  :root { --bg0:#0b0f15; --bg1:#121820; --bg2:#1b2433; --panel:#172131; --tile:#202b3b; --line:#2a384c; --text:#c6d4df; --muted:#8193a6; --accent:#66c0f4; --warn:#e0a030; --bad:#c94f4f; --good:#8bc34a; }
+  * { box-sizing:border-box; }
+  html { background:var(--bg1); }
+  body { font-family:"Segoe UI",Arial,sans-serif; color:var(--text); margin:0; background:linear-gradient(180deg,var(--bg2) 0,var(--bg1) 520px) no-repeat; min-height:100vh; font-size:13px; }
+  a { color:var(--accent); }
+  .topbar { display:flex; align-items:center; gap:14px; padding:10px 28px; background:var(--bg0); border-bottom:1px solid var(--line); }
+  .brand { font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:14px; color:#dfe7ee; }
+  .badge { background:#8a5a00; color:#fff; font-size:11px; padding:2px 8px; border-radius:10px; font-weight:600; }
+  .topnote { font-size:12px; color:var(--muted); margin-left:auto; }
+  .apibar select { max-width:100%; }
+  @media (max-width: 980px) { .topnote { display:none; } }
+  .apibar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:6px 28px; background:#2a2210; border-bottom:1px solid #4a3a10; font-size:12px; }
+  main { max-width:1240px; margin:0 auto; padding:16px 24px 40px; }
+  [hidden] { display:none !important; }
+  /* profile header */
+  .profile { display:flex; gap:16px; align-items:center; padding:16px; background:rgba(0,0,0,.25); border-radius:3px; margin-bottom:14px; }
+  .avatar { width:84px; height:84px; border:2px solid var(--accent); border-radius:2px; }
+  .avatar.offline { border-color:#6a6a6a; } .avatar.in-game { border-color:var(--good); }
+  .pname { font-size:24px; font-weight:300; color:#fff; } .pmeta { color:var(--muted); margin-top:4px; }
+  .level { margin-left:auto; display:flex; align-items:center; gap:8px; font-size:16px; }
+  .level span { width:34px; height:34px; border-radius:50%; border:2px solid #c02942; display:grid; place-items:center; font-weight:600; }
+  .tabs { display:flex; gap:2px; margin-bottom:0; }
+  .tab { padding:8px 16px; background:rgba(0,0,0,.25); color:var(--muted); cursor:default; border-radius:3px 3px 0 0; }
+  .tab.on { background:var(--panel); color:#fff; }
+  /* inventory */
+  .inv { display:grid; grid-template-columns: 1fr 380px; gap:14px; background:var(--panel); padding:12px; border-radius:0 3px 3px 3px; }
+  .filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  input, select { background:#0e141c; color:var(--text); border:1px solid var(--line); border-radius:2px; padding:6px 8px; font-size:12px; }
+  input[type=checkbox] { padding:0; }
+  label { color:var(--muted); font-size:12px; display:inline-flex; gap:4px; align-items:center; }
+  .grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; background:rgba(0,0,0,.3); padding:6px; border-radius:2px; min-height:420px; align-content:start; }
+  .tile { position:relative; aspect-ratio:4/3; background:var(--tile); border:1px solid #2f3e52; border-radius:2px; cursor:pointer; overflow:hidden; }
+  .tile img { width:100%; height:100%; object-fit:cover; display:block; }
+  .tile:hover { border-color:#7a8ea6; } .tile.sel { outline:2px solid var(--accent); outline-offset:-2px; }
+  .tile .bar { position:absolute; left:0; right:0; bottom:0; height:3px; }
+  .tile .nm { position:absolute; left:4px; right:4px; bottom:5px; font-size:10px; color:#fff; text-shadow:0 1px 2px #000; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tile .flag { position:absolute; top:3px; right:4px; font-size:10px; }
+  .tile .st { position:absolute; top:3px; left:4px; font-size:9px; font-weight:700; padding:0 3px; border-radius:2px; background:#0009; }
+  .tile.sk { cursor:default; background:linear-gradient(90deg,#1f2a38 0%,#2b394c 50%,#1f2a38 100%); background-size:200% 100%; animation:sh 1.2s infinite linear; }
+  @keyframes sh { from { background-position:200% 0 } to { background-position:-200% 0 } }
+  .pager { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-top:8px; color:var(--muted); }
+  .pager button { padding:4px 12px; }
+  .state { padding:50px 20px; text-align:center; color:var(--muted); grid-column:1/-1; }
+  .state.err { color:#f0b0b0; } .state b { display:block; font-size:16px; color:#dfe7ee; margin-bottom:6px; }
+  .warnline { background:#3a3010; border:1px solid #6a5520; padding:6px 8px; margin-bottom:8px; border-radius:2px; font-size:12px; }
+  .status { color:var(--muted); font-size:12px; margin-top:6px; min-height:16px; }
+  /* details */
+  .details { background:rgba(0,0,0,.25); border-radius:2px; padding:12px; min-height:420px; }
+  .details img { width:100%; border-radius:2px; background:#0e141c; }
+  .dname { font-size:18px; font-weight:600; margin:8px 0 2px; }
+  .dtype { font-size:12px; margin-bottom:8px; }
+  .dline { color:var(--muted); margin:2px 0; } .dline b { color:var(--text); font-weight:500; }
+  .hold { color:var(--warn); font-size:12px; margin:6px 0; }
+  .tags { margin-top:8px; color:var(--muted); font-size:12px; }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+  button { background:linear-gradient(180deg,#67c1f5 -60%,#417a9b); color:#fff; border:0; border-radius:2px; padding:7px 12px; cursor:pointer; font-size:12px; }
+  button.green { background:linear-gradient(180deg,#75b022 5%,#588a1b); }
+  button.sim { background:linear-gradient(180deg,#8a7330,#5c4a1a); }
+  button.danger { background:linear-gradient(180deg,#b04848,#7a2a2a); }
+  button.ghost { background:#2a384c; }
+  button:disabled { background:#333c47; color:#77818c; cursor:not-allowed; }
+  .side { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:14px; }
+  .box { background:var(--panel); border-radius:3px; padding:12px; }
+  .box h3 { margin:0 0 8px; font-size:13px; font-weight:600; color:#dfe7ee; }
+  .line { display:flex; justify-content:space-between; gap:6px; border-top:1px solid var(--line); padding:6px 0; }
+  .pill { font-size:11px; padding:1px 6px; border-radius:8px; background:var(--line); white-space:nowrap; align-self:flex-start; }
+  .muted { color:var(--muted); font-size:12px; }
+  .decision { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:stretch; background:var(--panel); border:1px solid var(--line); border-radius:3px; padding:10px; margin-bottom:12px; position:relative; }
+  .decision .col { background:rgba(0,0,0,.25); border-radius:2px; padding:8px 10px; }
+  .decision .col h4 { margin:0 0 4px; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; }
+  .decision .col.player { border-left:3px solid var(--warn); } .decision .col.server.ok { border-left:3px solid var(--good); } .decision .col.server.bad { border-left:3px solid var(--bad); }
+  .decision .arrow { align-self:center; color:var(--muted); font-size:18px; }
+  .decision .foot { grid-column:1/-1; font-size:11px; color:var(--muted); }
+  .decision .close { position:absolute; top:4px; right:6px; background:none; padding:0 4px; color:var(--muted); font-size:14px; }
+  .consent { margin-top:12px; padding:8px 10px; border-left:3px solid var(--warn); background:#2a2210; font-size:12px; line-height:1.45; }
+  .bad { color:#f0a0a0; } .ok { color:var(--good); }
+  .pill.st-accepted { background:#2d4a1f; } .pill.st-rejected, .pill.st-failed { background:#5a2525; } .pill.st-cancelled { background:#3a3f47; } .pill.st-draft, .pill.st-submitted, .pill.st-consented { background:#4a3a10; }
+  #requests { max-height:360px; overflow:auto; }
+  pre { white-space:pre-wrap; font-size:11px; margin:2px 0 6px; color:#9fb0c2; }
+  #log { max-height:360px; overflow:auto; }
+  /* login */
+  #login { max-width:520px; margin:60px auto; background:var(--panel); padding:20px; border-radius:3px; }
+  #login h2 { margin:0 0 12px; font-weight:300; }
+  .acc { display:flex; align-items:center; gap:10px; padding:8px; border:1px solid var(--line); margin-bottom:6px; cursor:pointer; border-radius:2px; }
+  .acc:hover, .acc.on { border-color:var(--accent); } .acc img { width:36px; height:36px; }
+  /* modal */
+  .modal { position:fixed; inset:0; background:#000a; display:grid; place-items:center; z-index:10; }
+  .dialog { width:420px; background:var(--bg2); border:1px solid var(--line); border-radius:3px; padding:18px; box-shadow:0 10px 40px #000; }
+  .dialog h3 { margin:0 0 10px; font-weight:400; font-size:18px; color:#fff; }
+  .dialog .row { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+  .toast { position:fixed; right:20px; bottom:20px; background:#1f3b1f; border:1px solid #3c6e3c; padding:10px 14px; border-radius:3px; z-index:11; max-width:380px; }
+  .toast.bad { background:#3b1f1f; border-color:#6e3c3c; }
+  @media (max-width: 980px) { .inv { grid-template-columns:1fr; } .side { grid-template-columns:1fr; } .grid { grid-template-columns:repeat(4,1fr); } }
+</style>
+</head>
+<body>
+<div class="topbar"><span class="brand">Mock Inventory</span><span class="badge">ТЕСТОВЫЙ СТЕНД</span>
+  <span class="topnote">Локальная симуляция. Только тестовые профили и вымышленные предметы. Внешние сервисы не используются.</span></div>
+<div class="apibar" id="apibar" hidden>
+  <b>Ответ API (тестовый режим):</b>
+  <select id="scenario">
+    <option value="">Успешная загрузка</option>
+    <option value="empty">Пустой результат</option>
+    <option value="delay">Задержка 2 с</option>
+    <option value="server_error">Ошибка 500</option>
+    <option value="rate_limit">429, затем успех</option>
+    <option value="timeout">Таймаут (сервер молчит 8 с)</option>
+    <option value="bad_json">Некорректный ответ (HTML)</option>
+    <option value="success_false">success: false</option>
+    <option value="missing_descriptions">Нет описаний у части предметов</option>
+  </select>
+  <b style="margin-left:14px">Политика сервера:</b>
+  <select id="policy">
+    <option value="approve">Принимать допустимые заявки</option>
+    <option value="limits">Лимиты (цена &gt; 1 000 000 ₸, удаление Тайных — отклонять)</option>
+    <option value="reject_all">Отклонять все заявки</option>
+  </select>
+  <span class="muted" id="providerInfo" style="margin-left:auto"></span>
+</div>
+<main>
+  <div id="fileWarn" class="state err" hidden><b>Страница открыта как файл</b>Запустите сервер (<code>npm start</code> или start-server.bat) и откройте http://127.0.0.1:8080</div>
+
+  <section id="login" hidden>
+    <h2>Выберите тестовый профиль</h2>
+    <div id="accounts"></div>
+    <div class="muted" style="margin-top:8px">Пароли моковые и подставляются автоматически. Сессия хранится только в памяти вкладки.</div>
+    <div id="loginErr" class="state err" hidden></div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="profile">
+      <img id="pAvatar" class="avatar" alt="">
+      <div>
+        <div class="pname" id="pName"></div>
+        <div class="pmeta" id="pMeta"></div>
+        <div class="pmeta" id="pSummary"></div>
+      </div>
+      <div class="level">Уровень <span id="pLevel"></span></div>
+    </div>
+    <div class="row" style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+      <span class="muted">Вы вошли как</span> <b id="who"></b> · кошелёк <b id="wallet"></b>
+      <label style="margin-left:12px">Просмотр инвентаря: <select id="viewOf"></select></label>
+      <span style="margin-left:auto"></span>
+      <button class="ghost" id="resetAll">Сбросить моковые данные</button>
+      <button class="ghost" id="logout">Выйти</button>
+    </div>
+    <div class="decision" id="decision" hidden aria-live="polite"></div>
+    <div class="tabs"><div class="tab on" id="gameTab">Тестовая игра <span class="muted" id="gameCount"></span></div></div>
+    <div class="inv">
+      <div>
+        <div class="filters">
+          <input id="q" placeholder="Поиск по названию…" style="flex:1 1 100%;min-width:160px">
+          <select id="fType"><option value="">Все типы</option></select>
+          <select id="fRarity"><option value="">Любое качество</option></select>
+          <select id="fExt"><option value="">Любой износ</option></select>
+          <label><input type="checkbox" id="fTrad"> можно обменять</label>
+          <label><input type="checkbox" id="fMkt"> можно продать</label>
+          <select id="sortBy">
+            <option value="new">Сначала новые</option><option value="old">Сначала старые</option>
+            <option value="rarity">По качеству</option><option value="name">По названию</option><option value="type">По типу</option>
+          </select>
+        </div>
+        <div id="warn" class="warnline" hidden></div>
+        <div class="grid" id="grid"></div>
+        <div class="pager"><span id="pageInfo"></span><button class="ghost" id="prev">‹</button><span id="pageNum"></span><button class="ghost" id="next">›</button></div>
+        <div class="status" id="status"></div>
+      </div>
+      <div class="details" id="details"><div class="state">Выберите предмет, чтобы увидеть подробности</div></div>
+    </div>
+    <div class="side">
+      <div class="box"><h3>Заявки игрока (команды)</h3><div class="muted" style="margin-bottom:6px">Подтверждение = согласие. Решение принимает сервер.</div><div id="requests" class="muted">Нет заявок</div></div>
+      <div class="box"><h3>Торговая площадка (симуляция)</h3><div id="listings" class="muted">Нет лотов</div></div>
+      <div class="box"><h3>Обмены (симуляция)</h3><div id="offers" class="muted">Нет предложений</div></div>
+      <div class="box"><h3>Журнал изменений</h3><div id="log" class="muted">Пусто</div></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="row"><button class="ghost" id="mCancel">Отмена</button><button class="green" id="mOk">Подтвердить</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="src/steamFormat.js"></script>
+<script src="src/providers/InventoryProvider.js"></script>
+<script src="src/providers/MockInventoryProvider.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Выдача и удаление именованного предмета: AK-47 | Inheritance",
+  "description": "Полный цикл для itemdef 110 на тестовом приложении 9990001: AddItem (с requestid) -> проверка -> ConsumeItem как удаление (state removed) -> проверка. Локально, без Steam.",
+  "seed": 42,
+  "clock": "2026-11-18T12:00:00Z",
+  "steps": [
+    { "id": "def_present", "call": { "method": "GetItemDefs", "params": { "appid": 9990001, "itemdefids": [110] } }, "expect": { "http": 200, "items": { "count": 1, "some": [{ "itemdefid": "110", "name": "AK-47 | Inheritance", "market_hash_name": "AK-47 | Inheritance (Minimal Wear)" }] } } },
+    { "id": "inventory_before", "call": { "method": "GetInventory", "params": { "appid": 9990001, "steamid": "90000000000000001" } }, "expect": { "items": { "count": 7 } } },
+    { "id": "add", "call": { "method": "AddItem", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemdefid": [110], "requestid": "70110" } }, "expect": { "http": 200, "success": true, "items": { "count": 1, "some": [{ "itemid": "7100000001", "itemdefid": "110", "quantity": 1, "origin": "external" }] } } },
+    { "id": "present_in_inventory", "call": { "method": "GetInventory", "params": { "appid": 9990001, "steamid": "90000000000000001" } }, "expect": { "items": { "count": 8, "some": [{ "itemid": "7100000001", "itemdefid": "110" }] } } },
+    { "id": "by_id", "call": { "method": "GetItemsByID", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemid": ["7100000001"] } }, "expect": { "items": { "count": 1, "some": [{ "itemdefid": "110" }] } } },
+    { "id": "add_replay_idempotent", "call": { "method": "AddItem", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemdefid": [110], "requestid": "70110" } }, "expect": { "success": true, "replayed": true, "inventory": { "steamid": "90000000000000001", "count": 8 } } },
+    { "id": "delete_via_consume", "call": { "method": "ConsumeItem", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemid": "7100000001", "quantity": 1 } }, "expect": { "http": 200, "success": true, "items": { "some": [{ "itemid": "7100000001", "quantity": 0, "state": "removed" }] } } },
+    { "id": "gone_from_inventory", "call": { "method": "GetInventory", "params": { "appid": 9990001, "steamid": "90000000000000001" } }, "expect": { "items": { "count": 7 }, "inventory": { "steamid": "90000000000000001", "count": 7 } } },
+    { "id": "by_id_after_delete_empty", "call": { "method": "GetItemsByID", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemid": ["7100000001"] } }, "expect": { "items": { "count": 0 } } },
+    { "id": "delete_again_refused", "call": { "method": "ConsumeItem", "params": { "appid": 9990001, "steamid": "90000000000000001", "itemid": "7100000001", "quantity": 1 } }, "expect": { "success": false, "code": "INVALID_OPERATION" } }
+  ]
+}
